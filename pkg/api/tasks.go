@@ -5,19 +5,21 @@ import (
 	"todo-server/pkg/db"
 )
 
+const TasksLimit = 50
+
 type TasksResp struct {
 	Tasks []*db.Task `json:"tasks"`
 }
 
 func tasksHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
-		writeJSON(w, map[string]string{"error": "метод не поддерживается"})
+		writeError(w, http.StatusMethodNotAllowed, "метод не поддерживается")
 		return
 	}
 
-	tasks, err := db.Tasks(50)
+	tasks, err := db.Tasks(TasksLimit)
 	if err != nil {
-		writeJSON(w, map[string]string{"error": err.Error()})
+		writeError(w, http.StatusInternalServerError, err.Error())
 		return
 	}
 

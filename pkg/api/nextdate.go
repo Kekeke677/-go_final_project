@@ -11,7 +11,7 @@ import (
 const dateFormat = "20060102"
 
 func NextDate(now time.Time, dstart string, repeat string) (string, error) {
-		startDate, err := time.Parse(dateFormat, dstart)
+	startDate, err := time.Parse(dateFormat, dstart)
 	if err != nil {
 		return "", fmt.Errorf("неверный формат даты: %w", err)
 	}
@@ -79,7 +79,7 @@ func afterNow(date, now time.Time) bool {
 
 func nextDateHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
-		writeJSON(w, map[string]string{"error": "метод не поддерживается"})
+		http.Error(w, "метод не поддерживается", http.StatusMethodNotAllowed)
 		return
 	}
 
@@ -88,11 +88,11 @@ func nextDateHandler(w http.ResponseWriter, r *http.Request) {
 	repeatParam := r.FormValue("repeat")
 
 	if dateParam == "" {
-		writeJSON(w, map[string]string{"error": "параметр date обязателен"})
+		http.Error(w, "параметр date обязателен", http.StatusBadRequest)
 		return
 	}
 	if repeatParam == "" {
-		writeJSON(w, map[string]string{"error": "параметр repeat обязателен"})
+		http.Error(w, "параметр repeat обязателен", http.StatusBadRequest)
 		return
 	}
 
@@ -104,16 +104,17 @@ func nextDateHandler(w http.ResponseWriter, r *http.Request) {
 	} else {
 		now, err = time.Parse(dateFormat, nowParam)
 		if err != nil {
-			writeJSON(w, map[string]string{"error": "неверный формат параметра now"})
+			http.Error(w, "неверный формат параметра now", http.StatusBadRequest)
 			return
 		}
 	}
 
 	nextDate, err := NextDate(now, dateParam, repeatParam)
 	if err != nil {
-		writeJSON(w, map[string]string{"error": err.Error()})
+		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 
-	writeJSON(w, map[string]string{"next": nextDate})
+	w.Header().Set("Content-Type", "text/plain")
+	w.Write([]byte(nextDate))
 }

@@ -7,9 +7,11 @@ import (
 )
 
 func main() {
-		if err := db.Init("scheduler.db"); err != nil {
+	if err := db.Init("scheduler.db"); err != nil {
 		log.Fatal("Ошибка инициализации базы данных:", err)
 	}
 
-		server.Run("web")
+	defer db.Close()
+
+	server.Run("web")
 }

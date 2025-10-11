@@ -5,7 +5,6 @@ import (
 	"net/http"
 )
 
-// Init инициализирует все API обработчики
 func Init() {
 	http.HandleFunc("/api/nextdate", nextDateHandler)
 	http.HandleFunc("/api/task", taskHandler)
@@ -13,7 +12,6 @@ func Init() {
 	http.HandleFunc("/api/task/done", doneHandler)
 }
 
-// writeJSON отправляет данные в формате JSON
 func writeJSON(w http.ResponseWriter, data any) {
 	w.Header().Set("Content-Type", "application/json")
 
@@ -23,5 +21,11 @@ func writeJSON(w http.ResponseWriter, data any) {
 		return
 	}
 
-	w.Write(jsonData)
+	_, _ = w.Write(jsonData)
+}
+
+func writeError(w http.ResponseWriter, status int, message string) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
+	json.NewEncoder(w).Encode(map[string]string{"error": message})
 }

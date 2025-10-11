@@ -49,23 +49,23 @@ func addTaskHandler(w http.ResponseWriter, r *http.Request) {
 	var task db.Task
 
 	if err := json.NewDecoder(r.Body).Decode(&task); err != nil {
-		writeJSON(w, map[string]string{"error": "неверный формат JSON"})
+		writeError(w, http.StatusBadRequest, "неверный формат JSON")
 		return
 	}
 
 	if strings.TrimSpace(task.Title) == "" {
-		writeJSON(w, map[string]string{"error": "поле title обязательно для заполнения"})
+		writeError(w, http.StatusBadRequest, "поле title обязательно для заполнения")
 		return
 	}
 
 	if err := checkDate(&task); err != nil {
-		writeJSON(w, map[string]string{"error": err.Error()})
+		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
 
 	id, err := db.AddTask(&task)
 	if err != nil {
-		writeJSON(w, map[string]string{"error": err.Error()})
+		writeError(w, http.StatusInternalServerError, err.Error())
 		return
 	}
 

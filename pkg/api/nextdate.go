@@ -40,7 +40,7 @@ func NextDate(now time.Time, dstart string, repeat string) (string, error) {
 			return "", fmt.Errorf("интервал дней должен быть от 1 до 400")
 		}
 
-		nextDate := startDate
+		nextDate := startDate.AddDate(0, 0, interval)
 		for !afterNow(nextDate, now) {
 			nextDate = nextDate.AddDate(0, 0, interval)
 		}
@@ -52,7 +52,7 @@ func NextDate(now time.Time, dstart string, repeat string) (string, error) {
 			return "", fmt.Errorf("неподдерживаемый формат правила 'y': не должно быть дополнительных параметров")
 		}
 
-		nextDate := startDate
+		nextDate := startDate.AddDate(1, 0, 0)
 		for !afterNow(nextDate, now) {
 			nextDate = nextDate.AddDate(1, 0, 0)
 		}
